@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ОГЭ. Треугольники: тест (30 вопросов)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    h1 { font-size: 24px; margin-top: 0; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; }
+    .student-info { display: grid; gap: 12px; margin-bottom: 24px; }
+    .student-info input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    .question {
+      padding: 18px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .question:last-child { border-bottom: none; }
+    .question-title { font-weight: 600; margin-bottom: 12px; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option:hover { background: #f1f5f9; }
+    .option input { accent-color: var(--primary); }
+    .option.correct { border-color: var(--correct); background: #f0fdf4; }
+    .option.wrong { border-color: var(--wrong); background: #fef2f2; }
+    button.submit {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    button.submit:hover { background: #1d4ed8; }
+    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #eff6ff;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result h2 { margin-top: 0; }
+    .score { font-size: 28px; font-weight: 700; color: var(--primary); }
+    .status-sending { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Теория треугольника для ОГЭ</h1>
+    <p class="subtitle">30 вопросов. Выберите один верный вариант в каждом вопросе.</p>
+
+    <div class="student-info">
+      <input type="text" id="studentName" placeholder="Фамилия и имя ученика" required>
+      <input type="text" id="studentClass" placeholder="Класс (например, 9А)">
+    </div>
+
+    <form id="quizForm">
+      <div id="questionsContainer"></div>
+      <button type="submit" class="submit" id="submitBtn">Проверить и отправить результат</button>
+    </form>
+
+    <div class="result" id="result">
+      <h2>Результат</h2>
+      <p>Правильных ответов: <span class="score" id="scoreText"></span> из 30</p>
+      <p id="percentText"></p>
+      <p id="commentText"></p>
+      <p class="status-sending" id="sendStatus"></p>
+    </div>
+  </div>
+
+  <script>
+    // === НАСТРОЙКА ОТПРАВКИ НА ПОЧТУ ===
+    // Замените на ваш email, на который будут приходить результаты.
+    // При первой отправке FormSubmit пришлёт письмо для активации — подтвердите его.
+    const TEACHER_EMAIL = "burmistrovavladislava2@gmail.com";
+
+    const questions = [
+      { q: "Чему равна сумма углов любого треугольника?", options: ["90°", "180°", "360°"], correct: 1 },
+      { q: "Треугольник, у которого все стороны и все углы равны, называется...", options: ["равнобедренным", "равносторонним", "прямоугольным"], correct: 1 },
+      { q: "В равнобедренном треугольнике равны...", options: ["боковые стороны и углы при основании", "только боковые стороны", "все стороны и углы"], correct: 0 },
+      { q: "Угол, равный 90°, называется...", options: ["тупым", "прямым", "острым"], correct: 1 },
+      { q: "В тупоугольном треугольнике...", options: ["один угол тупой, остальные острые", "все углы тупые", "один угол прямой, остальные острые"], correct: 0 },
+      { q: "Медиана треугольника — это отрезок, который...", options: ["делит угол пополам", "соединяет вершину с серединой противоположной стороны", "перпендикулярен противоположной стороне"], correct: 1 },
+      { q: "Точка пересечения медиан делит каждую медиану в отношении, считая от вершины...", options: ["1:1", "2:1", "3:1"], correct: 1 },
+      { q: "Медиана делит треугольник на два треугольника...", options: ["равновеликих (с одинаковой площадью)", "равных", "подобных"], correct: 0 },
+      { q: "Три медианы делят треугольник на...", options: ["3 равновеликих треугольника", "6 равновеликих треугольников", "4 равных треугольника"], correct: 1 },
+      { q: "В прямоугольном треугольнике медиана, проведённая к гипотенузе, равна...", options: ["гипотенузе", "половине гипотенузы", "сумме катетов"], correct: 1 },
+      { q: "Биссектриса треугольника — это отрезок, который...", options: ["делит угол пополам", "делит сторону пополам", "перпендикулярен стороне"], correct: 0 },
+      { q: "Точка пересечения биссектрис треугольника является центром...", options: ["вписанной окружности", "описанной окружности", "тяжести"], correct: 0 },
+      { q: "Биссектриса внутреннего угла треугольника делит противоположную сторону в отношении...", options: ["1:1", "равном отношению двух прилежащих сторон", "2:1"], correct: 1 },
+      { q: "Точка пересечения серединных перпендикуляров к сторонам треугольника является центром...", options: ["вписанной окружности", "описанной окружности", "тяжести"], correct: 1 },
+      { q: "Любая точка серединного перпендикуляра к отрезку...", options: ["равноудалена от концов этого отрезка", "равноудалена от сторон угла", "делит отрезок пополам"], correct: 0 },
+      { q: "Высота треугольника — это...", options: ["отрезок из вершины к середине стороны", "перпендикуляр из вершины к прямой, содержащей противоположную сторону", "отрезок, делящий угол пополам"], correct: 1 },
+      { q: "В прямоугольном треугольнике две высоты совпадают с катетами, а точка их пересечения (ортоцентр) находится...", options: ["в вершине прямого угла", "на середине гипотенузы", "вне треугольника"], correct: 0 },
+      { q: "Средняя линия треугольника соединяет...", options: ["середины двух сторон", "вершину и середину противоположной стороны", "две вершины"], correct: 0 },
+      { q: "Средняя линия треугольника параллельна третьей стороне и равна...", options: ["её половине", "ей самой", "её четверти"], correct: 0 },
+      { q: "Периметр треугольника — это...", options: ["сумма длин всех его сторон", "произведение сторон", "половина суммы сторон"], correct: 0 },
+      { q: "Площадь треугольника через сторону и проведённую к ней высоту вычисляется по формуле:", options: ["S = a · h", "S = 1/2 · a · h", "S = 2 · a · h"], correct: 1 },
+      { q: "Формула Герона позволяет найти площадь треугольника через...", options: ["три стороны", "две стороны и угол", "радиус вписанной окружности"], correct: 0 },
+      { q: "Площадь треугольника через произведение сторон и радиус описанной окружности R равна:", options: ["S = abcR", "S = abc / (4R)", "S = abc / R"], correct: 1 },
+      { q: "В прямоугольном треугольнике сумма острых углов равна...", options: ["90°", "180°", "120°"], correct: 0 },
+      { q: "Катет, лежащий напротив угла в 30°, равен...", options: ["гипотенузе", "половине гипотенузы", "половине второго катета"], correct: 1 },
+      { q: "Теорема Пифагора: квадрат гипотенузы равен...", options: ["сумме катетов", "сумме квадратов катетов", "разности квадратов катетов"], correct: 1 },
+      { q: "Отношение площадей подобных треугольников равно...", options: ["коэффициенту подобия k", "квадрату коэффициента подобия k²", "k/2"], correct: 1 },
+      { q: "Синус острого угла прямоугольного треугольника — это отношение...", options: ["прилежащего катета к гипотенузе", "противолежащего катета к гипотенузе", "противолежащего катета к прилежащему"], correct: 1 },
+      { q: "Косинус острого угла прямоугольного треугольника — это отношение...", options: ["прилежащего катета к гипотенузе", "противолежащего катета к гипотенузе", "прилежащего катета к противолежащему"], correct: 0 },
+      { q: "Тангенс острого угла прямоугольного треугольника — это отношение...", options: ["противолежащего катета к гипотенузе", "противолежащего катета к прилежащему", "прилежащего катета к гипотенузе"], correct: 1 }
+    ];
+
+    const container = document.getElementById('questionsContainer');
+
+    questions.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `
+        <div class="question-title">${i + 1}. ${item.q}</div>
+        <div class="options">
+          ${item.options.map((opt, j) => `
+            <label class="option" data-index="${j}">
+              <input type="radio" name="q${i}" value="${j}">
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(div);
+    });
+
+    const form = document.getElementById('quizForm');
+    const resultBox = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('studentName').value.trim();
+      const cls = document.getElementById('studentClass').value.trim();
+      if (!name) {
+        alert('Введите фамилию и имя ученика.');
+        return;
+      }
+
+      let score = 0;
+      const answers = [];
+
+      questions.forEach((item, i) => {
+        const selected = form.querySelector(`input[name="q${i}"]:checked`);
+        const value = selected ? Number(selected.value) : -1;
+        answers.push(value);
+
+        const optionLabels = document.querySelectorAll(`input[name="q${i}"]`)
+          .length
+          ? [...document.querySelectorAll(`input[name="q${i}"]`)].map(el => el.closest('.option'))
+          : [];
+
+        optionLabels.forEach((label, j) => {
+          label.classList.remove('correct', 'wrong');
+          if (j === item.correct) label.classList.add('correct');
+          if (j === value && value !== item.correct) label.classList.add('wrong');
+        });
+
+        if (value === item.correct) score++;
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      let comment = '';
+      if (percent >= 90) comment = 'Отлично! Теория усвоена.';
+      else if (percent >= 75) comment = 'Хорошо, но стоит повторить отдельные темы.';
+      else if (percent >= 50) comment = 'Удовлетворительно. Нужно повторить теорию.';
+      else comment = 'Плохо. Теорию нужно выучить заново.';
+
+      document.getElementById('scoreText').textContent = score;
+      document.getElementById('percentText').textContent = `Процент выполнения: ${percent}%`;
+      document.getElementById('commentText').textContent = comment;
+      resultBox.classList.add('show');
+
+      // Отправка на почту через FormSubmit
+      const sendStatus = document.getElementById('sendStatus');
+      sendStatus.textContent = 'Отправляем результат учителю...';
+
+      const payload = {
+        _subject: `Результат теста ОГЭ: ${name}`,
+        Ученик: name,
+        Класс: cls || 'не указан',
+        Баллы: `${score} из ${questions.length}`,
+        Процент: `${percent}%`,
+        Комментарий: comment,
+        Ответы: answers.map((a, i) => `${i + 1}: ${a === -1 ? 'нет ответа' : a + 1}`).join(', ')
+      };
+
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${TEACHER_EMAIL}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          sendStatus.textContent = 'Результат успешно отправлен учителю.';
+        } else {
+          sendStatus.textContent = 'Не удалось отправить результат автоматически.';
+        }
+      } catch (err) {
+        sendStatus.textContent = 'Ошибка сети при отправке результата.';
+      }
+    });
+  </script>
+</body>
+</html>
